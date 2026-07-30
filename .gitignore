@@ -1,0 +1,19 @@
+# Java build output
+bin/
+out/
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE and OS generated files
+.metadata/
+.settings/org.eclipse.jdt.ui.prefs
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
