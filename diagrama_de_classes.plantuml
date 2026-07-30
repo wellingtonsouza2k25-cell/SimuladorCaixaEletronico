@@ -1,0 +1,155 @@
+@startuml
+
+title Diagrama de Classes - Caixa Eletrônico
+
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+class Cliente {
+  - nome : String
+  - cpf : String
+
+  + Cliente(nome, cpf)
+  + getNome() : String
+  + getCpf() : String
+}
+
+class Conta {
+  - agencia : String
+  - numero : String
+  - senha : String
+  - saldo : double
+  - titular : Cliente
+  - historico : List<Transacao>
+
+  + autenticar(senha) : boolean
+  + consultarSaldo() : double
+  + depositar(valor) : void
+  + sacar(valor) : boolean
+  + adicionarTransacao(transacao) : void
+  + consultarExtrato() : List<Transacao>
+}
+
+class CaixaEletronico {
+  - identificacao : String
+  - contaAtual : Conta
+  - tentativas : int
+  - estado : EstadoCaixa
+
+  + ligar() : void
+  + autenticar(agencia, numero, senha) : boolean
+  + mostrarMenu() : void
+  + realizarDeposito(valor) : void
+  + realizarSaque(valor) : void
+  + realizarTransferencia(destino, valor) : void
+}
+
+class RepositorioContasMemoria {
+  - contas : List<Conta>
+
+  + adicionar(conta) : void
+  + localizar(agencia, numero) : Conta
+  + listar() : List<Conta>
+}
+
+abstract class Transacao {
+  # valor : double
+  # tipo : TipoTransacao
+  # descricao : String
+
+  + executar() : boolean
+}
+
+class Deposito {
+  - conta : Conta
+
+  + executar() : boolean
+}
+
+class Saque {
+  - conta : Conta
+
+  + executar() : boolean
+}
+
+class Transferencia {
+  - contaOrigem : Conta
+  - contaDestino : Conta
+
+  + executar() : boolean
+}
+
+class RepositorioContasArquivo {
+  + carregarContas() : List<Conta>
+  + salvarContas(contas) : void
+}
+
+enum TipoTransacao {
+  DEPOSITO
+  SAQUE
+  TRANSFERENCIA
+}
+
+enum EstadoCaixa {
+  DESLIGADO
+  AGUARDANDO_AUTENTICACAO
+  MENU_PRINCIPAL
+  BLOQUEADO
+}
+
+package "Exceções" {
+
+  class Exception <<Java>>
+
+  class ValorInvalidoException <<exception>>
+  class SaldoInsuficienteException <<exception>>
+  class ContaDuplicadaException <<exception>>
+  class ContaNaoEncontradaException <<exception>>
+  class ArquivoContasException <<exception>>
+}
+
+Conta "*" --> "1" Cliente : titular
+Conta "1" o-- "*" Transacao : histórico
+
+
+CaixaEletronico --> Conta : usa
+CaixaEletronico --> RepositorioContasMemoria : consulta
+CaixaEletronico --> EstadoCaixa : estado
+CaixaEletronico --> RepositorioContasArquivo : salva/carrega
+
+
+RepositorioContasMemoria "1" o-- "*" Conta : armazena
+RepositorioContasArquivo ..> Conta : persiste
+
+Transacao --> TipoTransacao
+
+Deposito --|> Transacao
+Saque --|> Transacao
+Transferencia --|> Transacao
+
+Deposito --> Conta
+Saque --> Conta
+Transferencia --> Conta : origem/destino
+
+Conta ..> ValorInvalidoException : lança
+Conta ..> SaldoInsuficienteException : lança
+
+RepositorioContasMemoria ..> ContaDuplicadaException : lança
+RepositorioContasMemoria ..> ContaNaoEncontradaException : lança
+
+RepositorioContasArquivo ..> ArquivoContasException : lança
+
+ValorInvalidoException --|> Exception
+SaldoInsuficienteException --|> Exception
+ContaDuplicadaException --|> Exception
+ContaNaoEncontradaException --|> Exception
+ArquivoContasException --|> Exception
+
+
+
+
+
+
+
+@enduml
